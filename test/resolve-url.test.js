@@ -6,6 +6,26 @@ import resolveUrl from '../src/resolve-url';
 
 QUnit.module('URL resolver');
 
+QUnit.test('resolves a segment against an HTTP base with one URL construction', function(assert) {
+  const NativeURL = window.URL;
+  let calls = 0;
+  let resolved;
+
+  window.URL = function(url, base) {
+    calls++;
+    return new NativeURL(url, base);
+  };
+
+  try {
+    resolved = resolveUrl('https://EXAMPLE.com:443/dash/video/main.mpd?v=2', '../chunk.m4s?t=1');
+  } finally {
+    window.URL = NativeURL;
+  }
+
+  assert.equal(resolved, 'https://example.com/dash/chunk.m4s?t=1');
+  assert.equal(calls, 1, 'uses the absolute base directly');
+});
+
 QUnit.test('works with a selection of valid urls', function(assert) {
   let currentLocation = '';
   let currentPath = '';
