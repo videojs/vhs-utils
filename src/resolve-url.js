@@ -1,11 +1,18 @@
 import window from 'global/window';
 
 const DEFAULT_LOCATION = 'https://example.com';
+const ABSOLUTE_URL_REGEX = /^[a-z]+:/i;
+const HTTP_BASE_REGEX = /^https?:\/\//i;
 
 const resolveUrl = (baseUrl, relativeUrl) => {
   // return early if we don't need to resolve
-  if ((/^[a-z]+:/i).test(relativeUrl)) {
+  if (ABSOLUTE_URL_REGEX.test(relativeUrl)) {
     return relativeUrl;
+  }
+
+  // An HTTP base can be used directly for each segment in a playlist.
+  if (HTTP_BASE_REGEX.test(baseUrl)) {
+    return new URL(relativeUrl, baseUrl).href;
   }
 
   // if baseUrl is a data URI, ignore it and resolve everything relative to window.location
