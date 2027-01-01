@@ -46,4 +46,22 @@ QUnit.test('works with a selection of valid urls', function(assert) {
     'data:application/dash+xml;charset=utf-8,http%3A%2F%2Fexample.com',
     'data uri is treated as an absolute url'
   );
+
+  assert.equal(
+    resolveUrl('blob:http://localhost:9926/944f5231-606b-40ad-a9a5-835af75ef184', 'segment.m4s'),
+    'http://localhost:9926/segment.m4s',
+    'resolves relative urls against the underlying origin of a blob base url'
+  );
+
+  assert.equal(
+    resolveUrl('blob:null/944f5231-606b-40ad-a9a5-835af75ef184', 'hello.m3u8'),
+    currentLocation + currentPath + '/hello.m3u8',
+    'resolves urls relative to window when given an opaque-origin blob base url'
+  );
+
+  assert.equal(
+    resolveUrl('blob:http://localhost:9926/944f5231-606b-40ad-a9a5-835af75ef184', 'https://example.com/seg.m4s'),
+    'https://example.com/seg.m4s',
+    'absolute urls remain absolute with a blob base url'
+  );
 });

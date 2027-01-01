@@ -13,6 +13,13 @@ const resolveUrl = (baseUrl, relativeUrl) => {
     baseUrl = window.location && window.location.href || '';
   }
 
+  // if baseUrl is a blob URI, unwrap its underlying URL or fall back to window.location for opaque origins
+  if ((/^blob:/i).test(baseUrl)) {
+    const unwrapped = baseUrl.replace(/^blob:/i, '');
+
+    baseUrl = (/^null\//i).test(unwrapped) ? (window.location && window.location.href || '') : unwrapped;
+  }
+
   const protocolLess = (/^\/\//.test(baseUrl));
   // remove location if window.location isn't available (i.e. we're in node)
   // and if baseUrl isn't an absolute url
